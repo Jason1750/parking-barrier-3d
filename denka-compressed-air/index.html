@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>压缩空气柱边立管 3D 模型 (CA-D-01 C版)</title>
+<style>
+  :root { --bg:#eef1f4; --panel:rgba(255,255,255,.94); --ink:#1d2329; --mute:#6b7680; --line:#d5dbe0; --acc:#1f6fb2; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family: "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif; overflow:hidden; }
+  #view { position:fixed; inset:0; }
+  .panel { position:fixed; top:12px; left:12px; width:260px; max-height:calc(100% - 24px); overflow:auto;
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px;
+    box-shadow:0 4px 18px rgba(0,0,0,.08); font-size:13px; z-index:5; }
+  .panel h1 { font-size:15px; margin:0 0 2px; }
+  .panel .sub { color:var(--mute); font-size:11.5px; margin-bottom:10px; }
+  .panel h2 { font-size:12px; color:var(--mute); font-weight:600; margin:12px 0 6px; letter-spacing:.04em; }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; }
+  button { font:inherit; font-size:12px; border:1px solid var(--line); background:#fff; border-radius:6px;
+    padding:5px 9px; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:var(--acc); color:var(--acc); }
+  button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  label.tg { display:flex; align-items:center; gap:7px; margin:4px 0; cursor:pointer; }
+  .leg { display:grid; grid-template-columns:14px 1fr; gap:4px 8px; align-items:center; font-size:12px; }
+  .sw { width:14px; height:10px; border-radius:2px; }
+  .warn { margin-top:10px; padding:8px 9px; background:#fff4e5; border:1px solid #f3c27a; border-radius:6px;
+    font-size:12px; line-height:1.5; }
+  .note { font-size:11.5px; color:var(--mute); line-height:1.55; margin-top:10px; }
+  #tip { position:fixed; pointer-events:none; background:#1d2329; color:#fff; font-size:12px; padding:6px 9px;
+    border-radius:6px; max-width:280px; line-height:1.45; display:none; z-index:6; }
+  #tip b { display:block; font-size:12.5px; margin-bottom:2px; }
+  .lbl { font-size:11.5px; color:#1d2329; background:rgba(255,255,255,.9); border:1px solid #c9d1d8;
+    padding:2px 6px; border-radius:4px; white-space:nowrap; pointer-events:none; }
+  .lbl.dim { color:#11806f; border-color:#9fd3c9; font-weight:600; }
+  .lbl.red { color:#b71c1c; border-color:#f0b3b3; }
+  #hide { position:fixed; top:12px; left:12px; z-index:4; display:none; }
+  #mbar { display:none; }
+  #card { position:fixed; left:10px; right:10px; bottom:64px; background:#1d2329; color:#fff; border-radius:10px;
+    padding:10px 36px 10px 12px; font-size:13px; line-height:1.5; display:none; z-index:7; }
+  #card b { display:block; font-size:14px; margin-bottom:2px; }
+  #card .x { position:absolute; right:8px; top:6px; background:none; border:0; color:#fff; font-size:18px; padding:2px 6px; }
+  @media (max-width:700px) {
+    .panel { left:8px; right:8px; top:auto; bottom:62px; width:auto; max-height:60%; display:none;
+      border-radius:12px; }
+    #hide { display:none !important; }
+    #mbar { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:6; gap:6px; padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.96); border-top:1px solid var(--line); overflow-x:auto; }
+    #mbar button { flex:0 0 auto; font-size:13px; padding:8px 11px; }
+    #mtitle { position:fixed; top:0; left:0; right:0; z-index:5; padding:8px 12px; font-size:13px; font-weight:600;
+      background:rgba(255,255,255,.9); border-bottom:1px solid var(--line); display:block !important; }
+    .lbl { font-size:10px; padding:1px 4px; }
+    #tip { display:none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<button id="hide">☰ 面板</button>
+<div class="panel" id="panel">
+  <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+    <div><h1>压缩空气柱边立管 3D</h1><div class="sub">CA-D-01 · C 版 (实际层高) · 尺寸单位 mm（示意标高）</div></div>
+    <button id="fold" title="收起">✕</button>
+  </div>
+
+  <h2>视角</h2>
+  <div class="btns">
+    <button data-v="iso" class="on">轴测</button>
+    <button data-v="front">立面①</button>
+    <button data-v="side">剖面A-A</button>
+    <button data-v="top">仰视</button>
+    <button data-v="drop">立管近景</button>
+    <button data-v="back">柱对面</button>
+  </div>
+
+  <h2>显示</h2>
+  <label class="tg"><input type="checkbox" id="tSlab" checked> 楼板 / 梁</label>
+  <label class="tg"><input type="checkbox" id="tXray"> 结构半透明</label>
+  <label class="tg"><input type="checkbox" id="tFire" checked> 既有消防管及吊架</label>
+  <label class="tg"><input type="checkbox" id="tSup" checked> 气管支吊架</label>
+  <label class="tg"><input type="checkbox" id="tLbl" checked> 构件标注</label>
+  <label class="tg"><input type="checkbox" id="tDim" checked> 关键尺寸</label>
+  <label class="tg"><input type="checkbox" id="tRot"> 自动旋转</label>
+
+  <h2>图例</h2>
+  <div class="leg">
+    <span class="sw" style="background:#3d8fd1"></span><span>压缩空气管 (热镀锌钢管 中型)</span>
+    <span class="sw" style="background:#c62828"></span><span>既有消防管</span>
+    <span class="sw" style="background:#4b5258"></span><span>支吊架 / 吊杆</span>
+    <span class="sw" style="background:#c9a227"></span><span>快速接头 (母头) / 阀体</span>
+    <span class="sw" style="background:#f0a040"></span><span>电箱</span>
+  </div>
+
+  <div class="warn" style="background:#eaf6ee;border-color:#9fd3ae"><b>C 版调整</b><br>电箱移到柱侧面，柱正面（原电箱位置）和柱对面各设一路立管。对面那一路从主管另开三通，在梁底以下横穿过去。立管只能在消防管内侧下行，所以支管从主管顶部接出后，先到气管外侧下行，再从气管和消防管<b>下方</b>穿过去。下穿管顶到消防管底净距 ≥150。</div>
+
+  <div class="note">拖动旋转 · 右键/双指平移 · 滚轮缩放 · 鼠标悬停看构件规格。<br>结构尺寸、标高按示意：层高 4.5 m，梁高 900 (梁底 +3.600)，柱 600×600。板厚 150、梁宽 300 为假设；主管/消防管中心 +3.450 (梁底下 150)，下穿段 +3.200，以消防管实测标高为准。</div>
+</div>
+<div id="tip"></div>
+<div id="mtitle" style="display:none">压缩空气柱边立管 3D · 点构件看规格</div>
+<div id="card"><button class="x" id="cardx">×</button><div id="cardtxt"></div></div>
+<div id="mbar">
+  <button data-v="iso" class="on">轴测</button><button data-v="drop">立管近景</button><button data-v="back">柱对面</button>
+  <button data-v="front">立面</button><button data-v="side">剖面</button><button data-v="top">仰视</button>
+  <button id="mset">☰ 设置</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+(function () {
+const MM = 0.001;                   // model in metres, inputs in mm
+const V = (x, y, z) => new THREE.Vector3(x * MM, y * MM, z * MM);
+
+// ---------- renderer / scene ----------
+const host = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+
+const lr = new THREE.CSS2DRenderer();
+lr.setSize(innerWidth, innerHeight);
+Object.assign(lr.domElement.style, { position: 'fixed', top: 0, left: 0, pointerEvents: 'none' });
+host.appendChild(lr.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef1f4);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 200);
+const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, 200);
+let active = camera;
+function fitOrtho() { const h = 3.0, a = innerWidth / innerHeight; ortho.left = -h * a; ortho.right = h * a; ortho.top = h; ortho.bottom = -h; ortho.updateProjectionMatrix(); }
+fitOrtho();
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+sun.position.set(6, 9, -5); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 30 });
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(-5, 3, 6); scene.add(fill);
+
+// ---------- groups ----------
+const G = {};
+['struct', 'slab', 'fire', 'air', 'sup', 'lbl', 'dim', 'equip'].forEach(k => { G[k] = new THREE.Group(); scene.add(G[k]); });
+
+// ---------- materials ----------
+const M = {
+  conc:  new THREE.MeshStandardMaterial({ color: 0xdfe2e5, roughness: 0.95 }),
+  slab:  new THREE.MeshStandardMaterial({ color: 0xd3d7db, roughness: 0.95, side: THREE.DoubleSide }),
+  floor: new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 1 }),
+  air:   new THREE.MeshStandardMaterial({ color: 0x3d8fd1, metalness: 0.35, roughness: 0.4 }),
+  fire:  new THREE.MeshStandardMaterial({ color: 0xc62828, metalness: 0.2, roughness: 0.5 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x4b5258, metalness: 0.6, roughness: 0.45 }),
+  rod:   new THREE.MeshStandardMaterial({ color: 0x8a9298, metalness: 0.7, roughness: 0.35 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.75, roughness: 0.3 }),
+  handle:new THREE.MeshStandardMaterial({ color: 0xd32f2f, roughness: 0.5 }),
+  box:   new THREE.MeshStandardMaterial({ color: 0xf0a040, roughness: 0.6 }),
+  dark:  new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.8 }),
+};
+const structMats = [M.conc, M.slab];
+
+// ---------- helpers ----------
+function tag(mesh, name, spec) { mesh.userData = { name, spec }; mesh.castShadow = true; mesh.receiveShadow = true; return mesh; }
+function box(x1, y1, z1, x2, y2, z2, mat, grp, name, spec) {
+  const g = new THREE.BoxGeometry(Math.abs(x2 - x1) * MM, Math.abs(y2 - y1) * MM, Math.abs(z2 - z1) * MM);
+  const m = new THREE.Mesh(g, mat);
+  m.position.set((x1 + x2) / 2 * MM, (y1 + y2) / 2 * MM, (z1 + z2) / 2 * MM);
+  grp.add(tag(m, name, spec)); return m;
+}
+function cyl(a, b, r, mat, grp, name, spec, seg = 24) {
+  const dir = new THREE.Vector3().subVectors(b, a); const len = dir.length();
+  const g = new THREE.CylinderGeometry(r * MM, r * MM, len, seg);
+  const m = new THREE.Mesh(g, mat);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  grp.add(tag(m, name, spec)); return m;
+}
+function cone(a, b, r1, r2, mat, grp, name, spec) {
+  const dir = new THREE.Vector3().subVectors(b, a); const len = dir.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r2 * MM, r1 * MM, len, 24), mat);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  grp.add(tag(m, name, spec)); return m;
+}
+function ball(p, r, mat, grp, name, spec) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r * MM, 20, 14), mat); m.position.copy(p);
+  grp.add(tag(m, name, spec)); return m;
+}
+function label(text, p, cls = '') {
+  const d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = text;
+  const o = new THREE.CSS2DObject(d); o.position.copy(p); G[cls === 'dim' ? 'dim' : 'lbl'].add(o); return o;
+}
+const dimMat = new THREE.LineBasicMaterial({ color: 0x11806f });
+function dimLine(a, b, text, tick = new THREE.Vector3(0.02, 0, 0)) {
+  const pts = [a, b, a.clone().add(tick), a.clone().sub(tick), b.clone().add(tick), b.clone().sub(tick)];
+  const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+  G.dim.add(new THREE.Line(g, dimMat));
+  [a, b].forEach(p => G.dim.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p.clone().add(tick), p.clone().sub(tick)]), dimMat)));
+  label(text, a.clone().add(b).multiplyScalar(0.5), 'dim');
+}
+
+// ---------- key dimensions (mm) ----------
+const H_BEAM = 3600, H_SLAB = 4350, H_MAIN = 3450;   // 层高4.5m, 梁高0.9m(含板), 板厚按150假设
+const XF = 720, XA = 960, XD = 540;            // fire pipe CL, air main CL, drop CL (x)
+const ZL = 6000;                               // half length of model along beam
+const R2 = 30.15, R15 = 24.15, R1 = 16.85, R05 = 10.65, RF = 57.15;
+
+// ---------- structure ----------
+box(-2500, -150, -ZL, 3000, 0, ZL, M.floor, G.struct, '地坪', 'FFL ±0.000').receiveShadow = true;
+box(0, 0, -300, 600, H_BEAM, 300, M.conc, G.struct, 'RC 柱', '600×600');
+box(150, H_BEAM, -ZL, 450, H_SLAB, ZL, M.slab, G.slab, 'RC 梁 (沿主管方向)', '梁高 900 (含板)，梁底 +3.600；梁宽按 300 示意');
+box(-2500, H_BEAM, -150, 150, H_SLAB, 150, M.slab, G.slab, 'RC 梁 (垂直方向)', '梁高 900，梁底 +3.600');
+box(-2500, H_SLAB, -ZL, 3000, H_SLAB + 150, ZL, M.slab, G.slab, 'RC 楼板', '板面 +4.500 (层高 4.5m)，板厚按 150 假设');
+label('RC 柱', V(300, 3000, -300));
+
+// electrical box moved to column SIDE face (-Z face)
+box(150, 1100, -480, 450, 1700, -300, M.box, G.equip, '电箱 (移至柱侧面)', '原位置让给气管立管；与立管不在同一面，净距满足 ≥300');
+box(380, 1350, -490, 420, 1450, -480, M.dark, G.equip, '电箱门把手', '');
+label('电箱 (柱侧面)', V(300, 1780, -490));
+
+// ---------- existing fire pipe + hangers ----------
+cyl(V(XF, H_MAIN, -ZL), V(XF, H_MAIN, ZL), RF, M.fire, G.fire, '既有消防管', '管径按 4" 示意，现场核实；不得借用其吊架');
+[-4500, -1500, 1500, 4500].forEach(z => {
+  cyl(V(XF, H_SLAB, z), V(XF, H_MAIN + RF + 15, z), 5, M.rod, G.fire, '消防管吊杆 (既有)', '不得挂气管');
+  const t = new THREE.Mesh(new THREE.TorusGeometry((RF + 6) * MM, 4 * MM, 8, 32), M.rod);
+  t.position.copy(V(XF, H_MAIN, z)); t.rotation.y = Math.PI / 2; G.fire.add(tag(t, '消防管吊环 (既有)', ''));
+});
+label('既有消防管', V(XF, H_MAIN - 130, -3000), 'red');
+
+// ---------- air main ----------
+cyl(V(XA, H_MAIN, -ZL), V(XA, H_MAIN, ZL), R2, M.air, G.air, '2" 压缩空气主管', '热镀锌钢管 中型 Ø60.3×3.6，设于消防管外侧；坡度 i=0.005 坡向排水点');
+label('2" 压缩空气主管', V(XA + 60, H_MAIN + 120, -4200));
+
+// Type A hangers on air main
+// trapeze hanger: 2×M10 rods + L40×40×4 angle + U-bolt. axis = direction of the angle ('x' or 'z')
+function trapeze(cx, cy, cz, r, axis, top, nameTag) {
+  const yt = cy - r - 3;                               // top of angle horizontal leg (3mm EPDM)
+  const along = (d) => axis === 'x' ? [cx + d, cz] : [cx, cz + d];
+  const AB = (d1, y1, w1, d2, y2, w2) => {             // box spanning along axis d1..d2, across w1..w2
+    if (axis === 'x') return [cx + d1, y1, cz + w1, cx + d2, y2, cz + w2];
+    return [cx + w1, y1, cz + d1, cx + w2, y2, cz + d2];
+  };
+  box(...AB(-75, yt - 4, -20, 75, yt, 20), M.steel, G.sup, 'L40×40×4 角钢横担', `热镀锌，L=150，吊杆中心距 110 · ${nameTag}`);
+  box(...AB(-75, yt - 40, 16, 75, yt - 4, 20), M.steel, G.sup, 'L40×40×4 角钢横担', `热镀锌，L=150 · ${nameTag}`);
+  box(...AB(-35, yt, -20, 35, yt + 3, 20), M.dark, G.sup, 'EPDM 橡胶垫 3mm', '');
+  [-55, 55].forEach(dd => {
+    const [x, z] = along(dd);
+    box(x - 15, top - 12, z - 15, x + 15, top, z + 15, M.steel, G.sup, 'M10 锚栓接头', '内迫式锚栓 M10 (Hilti HKD 或同等)');
+    cyl(V(x, top - 12, z), V(x, yt - 30, z), 5, M.rod, G.sup, 'M10 镀锌全牙吊杆', `每组 2 根，中心距 110 · ${nameTag}`);
+    box(x - 9, yt, z - 9, x + 9, yt + 9, z + 9, M.steel, G.sup, '螺母+平垫 (上)', '调标高及坡度');
+    box(x - 9, yt - 14, z - 9, x + 9, yt - 4, z + 9, M.steel, G.sup, '螺母+平垫 (下)', '');
+  });
+  // U-bolt over pipe
+  const t = new THREE.Mesh(new THREE.TorusGeometry((r + 5) * MM, 4 * MM, 8, 28, Math.PI), M.steel);
+  t.position.copy(V(cx, cy, cz)); if (axis === 'z') t.rotation.y = Math.PI / 2;
+  G.sup.add(tag(t, 'U 型螺栓 M10', '热镀锌 · ' + nameTag));
+  [-(r + 5), r + 5].forEach(dd => { const [x, z] = along(dd); cyl(V(x, cy, z), V(x, yt - 18, z), 4, M.steel, G.sup, 'U 型螺栓 M10', ''); });
+}
+function hangerA(z) { trapeze(XA, H_MAIN, z, R2, 'x', H_SLAB, 'Type A 主管吊架，间距 ≤3.0 m'); }
+[-5900, -3540, -540, 540, 3540, 5900].forEach(hangerA);
+label('角钢横担吊架 Type A', V(XA, 4000, 540));
+
+// ---------- drops on both column sides ----------
+// ---------- single drop on column FRONT face (+X), elec box moved to side face ----------
+const XP = 660, ZP = 0, H_U = 3200, XO = 1080;  // drop CL, under-pass level, outer riser x
+(function () {
+  const A = (x, y) => V(x, y, ZP);
+  ball(A(XA, H_MAIN + R2), R15 + 4, M.air, G.air, '2"×1½" 三通 (顶部接出)', '支管一律从主管顶部接出');
+  cyl(A(XA, H_MAIN + R2), A(XA, 3650), R15, M.air, G.air, '1½" 支管 (鹅颈上翻)', '');
+  ball(A(XA, 3650), R15 + 3, M.air, G.air, '1½" 90°弯头', '');
+  cyl(A(XA, 3650), A(XO, 3650), R15, M.air, G.air, '1½" 鹅颈水平段', '');
+  ball(A(XO, 3650), R15 + 3, M.air, G.air, '1½" 90°弯头', '');
+  cyl(A(XO, 3650), A(XO, H_U), R15, M.air, G.air, '1½" 外侧下行段', '在气管外侧下行，避开消防管');
+  ball(A(XO, H_U), R15 + 3, M.air, G.air, '1½" 90°弯头', '');
+  cyl(A(XO, H_U), A(XP, H_U), R15, M.air, G.air, '1½" 下穿段', '从气管及消防管下方穿过，管顶与消防管底净距 ≥150；坡向立管');
+  ball(A(XP, H_U), R15 + 3, M.air, G.air, '1½" 90°弯头', '');
+  cyl(A(XP, H_U), A(XP, 1890), R15, M.air, G.air, '1½" 立管', '热镀锌钢管 Ø48.3×3.2，沿柱正面 (原电箱位置) 敷设，离柱面 60');
+  cyl(A(XP, 1810), A(XP, 1890), R15, M.air, G.air, '1½" 立管', '');
+  cyl(A(XP, 1720), A(XP, 1810), R15, M.air, G.air, '1½" 短管', '');
+  cone(A(XP, 1720), A(XP, 1680), R15, R1, M.air, G.air, '1½"×1" 异径接头', '');
+  cyl(A(XP, 520), A(XP, 1680), R1, M.air, G.air, '1" 立管 (出气管段)', '热镀锌钢管 Ø33.7×3.2');
+  [1500, 1380, 1260, 1140].forEach((y, i) => {
+    ball(A(XP, y), R1 + 3, M.air, G.air, '1"×½" 三通', '');
+    cyl(A(XP, y), A(XP + 100, y), R05, M.air, G.air, '½" 短管', '');
+    cyl(A(XP + 100, y), A(XP + 150, y), 18, M.brass, G.air,
+        `½" 快速接头 (母头) #${i + 1}`, `中心标高 +${(y / 1000).toFixed(3)}；垂直柱面伸出 150；口径须与气动工具统一`, 6);
+  });
+  cyl(A(XP, 440), A(XP, 500), R05 + 6, M.brass, G.air, '½" 排水球阀', '集水腿底部，定期排冷凝水');
+  box(XP, 465, ZP - 4, XP + 70, 473, ZP + 4, M.handle, G.air, '排水阀手柄', '');
+  cyl(A(XP, 410), A(XP, 440), R05, M.dark, G.air, '丝堵', '');
+  [2900, 2150, 900].forEach(y => {
+    box(600, y - 60, ZP - 60, 641, y + 60, ZP + 60, M.steel, G.sup, '41×41 C型钢', 'Type C 立管管卡，2×M8 锚栓固定于柱正面');
+    const r = (y < 1600 ? R1 : R15) + 3;
+    const t = new THREE.Mesh(new THREE.TorusGeometry(r * MM, 4 * MM, 8, 28), M.steel);
+    t.position.copy(A(XP, y)); t.rotation.x = Math.PI / 2; G.sup.add(tag(t, '管卡 (带橡胶衬)', 'Type C，竖向间距 ≤1500'));
+  });
+})();
+
+// ---------- second drop on the OPPOSITE column face (-X) ----------
+(function () {
+  const ZT = 420, XQ = -60;                        // tee/run z, drop x on -X face
+  const P = (x, y, z) => V(x, y, z);
+  ball(P(XA, H_MAIN + R2, ZT), R15 + 4, M.air, G.air, '2"×1½" 三通 (顶部接出) · 对面立管', '支管一律从主管顶部接出');
+  cyl(P(XA, H_MAIN + R2, ZT), P(XA, 3650, ZT), R15, M.air, G.air, '1½" 支管 (鹅颈上翻)', '');
+  ball(P(XA, 3650, ZT), R15 + 3, M.air, G.air, '1½" 90°弯头', '');
+  cyl(P(XA, 3650, ZT), P(XO, 3650, ZT), R15, M.air, G.air, '1½" 鹅颈水平段', '');
+  ball(P(XO, 3650, ZT), R15 + 3, M.air, G.air, '1½" 90°弯头', '');
+  cyl(P(XO, 3650, ZT), P(XO, H_U, ZT), R15, M.air, G.air, '1½" 外侧下行段', '');
+  ball(P(XO, H_U, ZT), R15 + 3, M.air, G.air, '1½" 90°弯头', '');
+  cyl(P(XO, H_U, ZT), P(XQ, H_U, ZT), R15, M.air, G.air, '1½" 横穿段 (对面立管)',
+      '在梁底以下、柱侧面外 120 处横穿至柱对面；下穿消防管净距 ≥150；坡向立管');
+  ball(P(XQ, H_U, ZT), R15 + 3, M.air, G.air, '1½" 90°弯头', '');
+  cyl(P(XQ, H_U, ZT), P(XQ, H_U, 0), R15, M.air, G.air, '1½" 水平段 (柱对面)', '');
+  ball(P(XQ, H_U, 0), R15 + 3, M.air, G.air, '1½" 90°弯头', '');
+  // hangers for the cross run: trapeze from beam soffit
+  trapeze(300, H_U, ZT, R15, 'z', H_BEAM, '横穿段吊架 (梁底)');
+  trapeze(XQ, H_U, 200, R15, 'x', H_BEAM, '横穿段吊架 (梁底)');
+  // vertical stack on -X face, outlets point -X
+  const A = (x, y) => P(x, y, 0);
+  cyl(A(XQ, H_U), A(XQ, 1890), R15, M.air, G.air, '1½" 立管 (柱对面)', '热镀锌钢管 Ø48.3×3.2，离柱面 60');
+  cyl(A(XQ, 1810), A(XQ, 1890), R15, M.air, G.air, '1½" 立管', '');
+  cyl(A(XQ, 1720), A(XQ, 1810), R15, M.air, G.air, '1½" 短管', '');
+  cone(A(XQ, 1720), A(XQ, 1680), R15, R1, M.air, G.air, '1½"×1" 异径接头', '');
+  cyl(A(XQ, 520), A(XQ, 1680), R1, M.air, G.air, '1" 立管 (出气管段)', '热镀锌钢管 Ø33.7×3.2');
+  [1500, 1380, 1260, 1140].forEach((y, i) => {
+    ball(A(XQ, y), R1 + 3, M.air, G.air, '1"×½" 三通', '');
+    cyl(A(XQ, y), A(XQ - 100, y), R05, M.air, G.air, '½" 短管', '');
+    cyl(A(XQ - 100, y), A(XQ - 150, y), 18, M.brass, G.air,
+        `½" 快速接头 (母头) 对面 #${i + 1}`, `中心标高 +${(y / 1000).toFixed(3)}；垂直柱面伸出 150`, 6);
+  });
+  cyl(A(XQ, 440), A(XQ, 500), R05 + 6, M.brass, G.air, '½" 排水球阀', '集水腿底部');
+  box(XQ - 70, 465, -4, XQ, 473, 4, M.handle, G.air, '排水阀手柄', '');
+  cyl(A(XQ, 410), A(XQ, 440), R05, M.dark, G.air, '丝堵', '');
+  [2900, 2150, 900].forEach(y => {
+    box(-41, y - 60, -60, 0, y + 60, 60, M.steel, G.sup, '41×41 C型钢', 'Type C 立管管卡，固定于柱对面');
+    const r = (y < 1600 ? R1 : R15) + 3;
+    const t = new THREE.Mesh(new THREE.TorusGeometry(r * MM, 4 * MM, 8, 28), M.steel);
+    t.position.copy(A(XQ, y)); t.rotation.x = Math.PI / 2; G.sup.add(tag(t, '管卡 (带橡胶衬)', 'Type C'));
+  });
+  label('对面立管：梁底下横穿', P(300, H_U + 140, ZT + 60));
+  label('½" 快速接头 ×4 (柱对面)', P(XQ - 260, 1560, 0));
+})();
+
+label('顶部三通接出 (鹅颈弯)', V(XA, 3780, 0));
+label('外侧下行 → 下穿消防管', V(XO + 80, 3300, 0));
+label('½" 快速接头 ×4 (原电箱位置)', V(XP + 260, 1560, 0));
+label('集水腿 + 排水阀', V(XP + 150, 380, 0));
+label('管卡 Type C', V(XP + 150, 2960, 0));
+
+// ---------- dimensions ----------
+dimLine(V(XP + 330, 0, 0), V(XP + 330, 1500, 0), '1500', new THREE.Vector3(0.02, 0, 0));
+dimLine(V(XP + 220, 1140, 0), V(XP + 220, 1500, 0), '3×120', new THREE.Vector3(0.02, 0, 0));
+dimLine(V(XP, 1000, 120), V(XP + 150, 1000, 120), '150', new THREE.Vector3(0, 0.02, 0));
+dimLine(V(600, 2000, 120), V(XP, 2000, 120), '60', new THREE.Vector3(0, 0.02, 0));
+dimLine(V(XF + RF, H_MAIN - 160, 2600), V(XA - R2, H_MAIN - 160, 2600), '≥150', new THREE.Vector3(0, 0.02, 0));
+dimLine(V(XF, H_U + R15, 150), V(XF, H_MAIN - RF, 150), '≥150', new THREE.Vector3(0.02, 0, 0));
+dimLine(V(XA + 60, H_MAIN - 60, 0), V(XA + 60, H_MAIN - 60, 540), '540 (≤600)', new THREE.Vector3(0, 0.02, 0));
+dimLine(V(XA + 60, H_MAIN - 60, 540), V(XA + 60, H_MAIN - 60, 3540), '≤3000', new THREE.Vector3(0, 0.02, 0));
+
+// ---------- views ----------
+const T0 = V(500, 2250, 0);
+const views = {
+  iso:   { p: V(4800, 4300, -5200), t: T0 },
+  front: { p: V(7500, 2500, 0),     t: T0 },
+  side:  { p: V(500, 2500, -8500),  t: T0 },
+  top:   { p: V(600, -3000, 1),  t: V(600, 4300, 0) },
+  drop:  { p: V(2700, 2200, -1700), t: V(660, 1500, 0) },
+  back:  { p: V(-5200, 3600, 4200), t: V(0, 2200, 200) },
+};
+let anim = null;
+const ORTHO = { front: 1, side: 1, top: 1 };
+function go(k, instant) {
+  const v0 = views[k], f = innerWidth / innerHeight < 1 ? (k === 'drop' ? 1.6 : 1.9) : 1;
+  const v = { t: v0.t, p: v0.t.clone().add(v0.p.clone().sub(v0.t).multiplyScalar(f)) };
+  const want = ORTHO[k] ? ortho : camera;
+  if (want !== active) {
+    want.position.copy(active.position); want.zoom = 1; want.updateProjectionMatrix();
+    active = want; controls.object = want;
+  }
+  if (instant) { active.position.copy(v.p); controls.target.copy(v.t); controls.update(); return; }
+  anim = { p0: active.position.clone(), t0: controls.target.clone(), p1: v.p, t1: v.t, t: 0 };
+}
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-v]').forEach(x => x.classList.remove('on')); b.classList.add('on'); go(b.dataset.v);
+});
+go('iso', true);
+
+// ---------- toggles ----------
+const bind = (id, fn) => { const el = document.getElementById(id); el.onchange = () => fn(el.checked); fn(el.checked); };
+bind('tSlab', v => G.slab.visible = v);
+bind('tFire', v => G.fire.visible = v);
+bind('tSup',  v => G.sup.visible = v);
+bind('tLbl',  v => G.lbl.visible = v);
+bind('tDim',  v => G.dim.visible = v);
+bind('tRot',  v => controls.autoRotate = v);
+bind('tXray', v => structMats.forEach(m => { m.transparent = v; m.opacity = v ? 0.28 : 1; m.depthWrite = !v; m.needsUpdate = true; }));
+const panel = document.getElementById('panel'), hideBtn = document.getElementById('hide');
+document.getElementById('fold').onclick = () => { panel.style.display = 'none'; hideBtn.style.display = 'block'; };
+hideBtn.onclick = () => { panel.style.display = 'block'; hideBtn.style.display = 'none'; };
+
+// ---------- hover info ----------
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = document.getElementById('tip');
+let hovered = null, hoverEmissive = null;
+renderer.domElement.addEventListener('pointermove', e => {
+  mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1);
+  ray.setFromCamera(mouse, active);
+  const objs = [G.air, G.sup, G.fire, G.equip, G.struct, G.slab].filter(g => g.visible);
+  const hit = ray.intersectObjects(objs, true).find(h => h.object.userData && h.object.userData.name);
+  if (hovered) { hovered.material = hoverEmissive; hovered = null; }
+  if (hit && !(e.buttons)) {
+    const o = hit.object; hovered = o; hoverEmissive = o.material;
+    const hm = o.material.clone(); hm.emissive = new THREE.Color(0x335577); hm.emissiveIntensity = 0.6; o.material = hm;
+    tip.innerHTML = `<b>${o.userData.name}</b>${o.userData.spec || ''}`;
+    tip.style.display = 'block';
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - 290) + 'px';
+    tip.style.top = (e.clientY + 14) + 'px';
+  } else tip.style.display = 'none';
+});
+renderer.domElement.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+
+// ---------- mobile: tap to inspect, settings sheet ----------
+const card = document.getElementById('card'), cardtxt = document.getElementById('cardtxt');
+document.getElementById('cardx').onclick = () => card.style.display = 'none';
+document.getElementById('mset').onclick = () => {
+  const open = panel.style.display === 'block'; panel.style.display = open ? 'none' : 'block'; card.style.display = 'none';
+};
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+  if (innerWidth > 700) return;
+  mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1);
+  ray.setFromCamera(mouse, active);
+  const objs = [G.air, G.sup, G.fire, G.equip, G.struct, G.slab].filter(g => g.visible);
+  const hit = ray.intersectObjects(objs, true).find(h => h.object.userData && h.object.userData.name);
+  if (hit) { cardtxt.innerHTML = `<b>${hit.object.userData.name}</b>${hit.object.userData.spec || ''}`; card.style.display = 'block'; panel.style.display = 'none'; }
+  else card.style.display = 'none';
+});
+
+// ---------- loop ----------
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); fitOrtho();
+  renderer.setSize(innerWidth, innerHeight); lr.setSize(innerWidth, innerHeight);
+});
+(function loop() {
+  requestAnimationFrame(loop);
+  if (anim) {
+    anim.t = Math.min(1, anim.t + 0.04); const k = 1 - Math.pow(1 - anim.t, 3);
+    active.position.lerpVectors(anim.p0, anim.p1, k); controls.target.lerpVectors(anim.t0, anim.t1, k);
+    if (anim.t >= 1) anim = null;
+  }
+  controls.update(); renderer.render(scene, active); lr.render(scene, active);
+})();
+})();
+</script>
+</body>
+</html>
