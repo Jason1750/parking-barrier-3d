@@ -7,7 +7,7 @@
 <style>
   :root { --bg:#eef1f4; --panel:rgba(255,255,255,.94); --ink:#1d2329; --mute:#6b7680; --line:#d5dbe0; --acc:#1f6fb2; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
-    font-family: "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif; overflow:hidden; }
+    font-family: "PingFang SC","Noto Sans Thai","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif; overflow:hidden; }
   #view { position:fixed; inset:0; }
   .panel { position:fixed; top:12px; left:12px; width:260px; max-height:calc(100% - 24px); overflow:auto;
     background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px;
@@ -31,6 +31,10 @@
   #tip b { display:block; font-size:12.5px; margin-bottom:2px; }
   .lbl { font-size:11.5px; color:#1d2329; background:rgba(255,255,255,.9); border:1px solid #c9d1d8;
     padding:2px 6px; border-radius:4px; white-space:nowrap; pointer-events:none; }
+  .lbl { white-space: pre-line; text-align: center; line-height: 1.35; }
+  .lang { display:flex; gap:4px; margin:8px 0 2px; }
+  .lang button { flex:1; padding:5px 4px; }
+  .i18n-both { white-space: pre-line; }
   .lbl.dim { color:#11806f; border-color:#9fd3c9; font-weight:600; }
   .lbl.red { color:#b71c1c; border-color:#f0b3b3; }
   #hide { position:fixed; top:12px; left:12px; z-index:4; display:none; }
@@ -52,6 +56,7 @@
     #tip { display:none !important; }
   }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&display=swap">
 </head>
 <body>
 <div id="view"></div>
@@ -61,6 +66,7 @@
     <div><h1>压缩空气柱边立管 3D</h1><div class="sub">CA-D-01 · C 版 (实际层高) · 尺寸单位 mm（示意标高）</div></div>
     <button id="fold" title="收起">✕</button>
   </div>
+  <div class="lang"><button data-lang="zh">中文</button><button data-lang="th">ไทย</button><button data-lang="both">中+ไทย</button></div>
 
   <h2>视角</h2>
   <div class="btns">
@@ -90,7 +96,7 @@
     <span class="sw" style="background:#f0a040"></span><span>电箱</span>
   </div>
 
-  <div class="warn" style="background:#eaf6ee;border-color:#9fd3ae"><b>C 版调整</b><br>电箱移到柱侧面，柱正面（原电箱位置）和柱对面各设一路立管。对面那一路从主管另开三通，在梁底以下横穿过去。立管只能在消防管内侧下行，所以支管从主管顶部接出后，先到气管外侧下行，再从气管和消防管<b>下方</b>穿过去。下穿管顶到消防管底净距 ≥150。</div>
+  <div class="warn" id="warn" style="background:#eaf6ee;border-color:#9fd3ae"><b>C 版调整</b><br>电箱移到柱侧面，柱正面（原电箱位置）和柱对面各设一路立管。对面那一路从主管另开三通，在梁底以下横穿过去。立管只能在消防管内侧下行，所以支管从主管顶部接出后，先到气管外侧下行，再从气管和消防管<b>下方</b>穿过去。下穿管顶到消防管底净距 ≥150。</div>
 
   <div class="note">拖动旋转 · 右键/双指平移 · 滚轮缩放 · 鼠标悬停看构件规格。<br>结构尺寸、标高按示意：层高 4.5 m，梁高 900 (梁底 +3.600)，柱 600×600。板厚 150、梁宽 300 为假设；主管/消防管中心 +3.450 (梁底下 150)，下穿段 +3.200，以消防管实测标高为准。</div>
 </div>
@@ -98,6 +104,7 @@
 <div id="mtitle" style="display:none">压缩空气柱边立管 3D · 点构件看规格</div>
 <div id="card"><button class="x" id="cardx">×</button><div id="cardtxt"></div></div>
 <div id="mbar">
+  <button id="mlang" style="font-weight:600;border-color:#1f6fb2;color:#1f6fb2">中/ไทย</button>
   <button data-v="iso" class="on">轴测</button><button data-v="drop">立管近景</button><button data-v="back">柱对面</button>
   <button data-v="front">立面</button><button data-v="side">剖面</button><button data-v="top">仰视</button>
   <button id="mset">☰ 设置</button>
@@ -108,6 +115,128 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS2DRenderer.js"></script>
 <script>
 (function () {
+// ---------- i18n: 中文 / ไทย / 中+ไทย ----------
+const TH = {
+  '1" 立管 (出气管段)': 'ท่อแนวดิ่ง 1" (ช่วงจ่ายลม)',
+  '1"×½" 三通': 'สามทางลด 1"×½"',
+  '1½" 90°弯头': 'ข้องอ 90° 1½"',
+  '1½" 下穿段': 'ท่อ 1½" ช่วงลอดใต้',
+  '1½" 外侧下行段': 'ท่อ 1½" ช่วงลงด้านนอก',
+  '1½" 支管 (鹅颈上翻)': 'ท่อแยก 1½" (คอห่านขึ้น)',
+  '1½" 横穿段 (对面立管)': 'ท่อ 1½" ช่วงผ่าน (ไปท่อแนวดิ่งด้านตรงข้าม)',
+  '1½" 水平段 (柱对面)': 'ท่อแนวนอน 1½" (ด้านตรงข้ามของเสา)',
+  '1½" 短管': 'ท่อสั้น 1½"',
+  '1½" 立管 (柱对面)': 'ท่อแนวดิ่ง 1½" (ด้านตรงข้ามของเสา)',
+  '1½" 立管': 'ท่อแนวดิ่ง 1½"',
+  '1½" 鹅颈水平段': 'ท่อ 1½" ช่วงคอห่านแนวนอน',
+  '1½"×1" 异径接头': 'ข้อลด 1½"×1"',
+  '2" 压缩空气主管': 'ท่อเมนลมอัด 2"',
+  '2"×1½" 三通 (顶部接出) · 对面立管': 'สามทางลด 2"×1½" (ต่อจากด้านบน) · ท่อแนวดิ่งด้านตรงข้าม',
+  '2"×1½" 三通 (顶部接出)': 'สามทางลด 2"×1½" (ต่อจากด้านบน)',
+  '41×41 C型钢': 'รางซี 41×41',
+  'EPDM 橡胶垫 3mm': 'แผ่นยาง EPDM หนา 3 มม.',
+  'L40×40×4 角钢横担': 'เหล็กฉาก L40×40×4 (คานรับท่อ)',
+  'M10 锚栓接头': 'ข้อต่อพุก M10',
+  'M10 镀锌全牙吊杆': 'เหล็กเส้นเกลียวตลอดชุบสังกะสี M10',
+  'RC 柱': 'เสา คสล.',
+  'RC 梁 (垂直方向)': 'คาน คสล. (แนวตั้งฉาก)',
+  'RC 梁 (沿主管方向)': 'คาน คสล. (แนวเดียวกับท่อเมน)',
+  'RC 楼板': 'พื้น คสล.',
+  'Type A 主管吊架，间距 ≤3.0 m': 'ที่แขวนท่อเมน Type A ระยะ ≤3.0 ม.',
+  'Type C 立管管卡，2×M8 锚栓固定于柱正面': 'แคลมป์ท่อแนวดิ่ง Type C ยึดด้วยพุก M8 ×2 ที่ด้านหน้าเสา',
+  'Type C 立管管卡，固定于柱对面': 'แคลมป์ท่อแนวดิ่ง Type C ยึดที่ด้านตรงข้ามของเสา',
+  'Type C，竖向间距 ≤1500': 'Type C ระยะแนวดิ่ง ≤1500',
+  'U 型螺栓 M10': 'ยูโบลท์ M10',
+  '½" 快速接头 (母头) 对面 #': 'ข้อต่อสวมเร็ว ½" (ตัวเมีย) ด้านตรงข้าม #',
+  '½" 快速接头 (母头) #': 'ข้อต่อสวมเร็ว ½" (ตัวเมีย) #',
+  '½" 快速接头 ×4 (原电箱位置)': 'ข้อต่อสวมเร็ว ½" ×4 (ตำแหน่งเดิมของตู้ไฟฟ้า)',
+  '½" 快速接头 ×4 (柱对面)': 'ข้อต่อสวมเร็ว ½" ×4 (ด้านตรงข้ามของเสา)',
+  '½" 排水球阀': 'บอลวาล์วระบายน้ำ ½"',
+  '½" 短管': 'ท่อสั้น ½"',
+  '不得挂气管': 'ห้ามแขวนท่อลม',
+  '丝堵': 'ปลั๊กอุด',
+  '中心标高 +': 'ระดับศูนย์กลาง +',
+  '；垂直柱面伸出 150；口径须与气动工具统一': '; ยื่นตั้งฉากกับผิวเสา 150; ขนาดต้องเข้ากับเครื่องมือลมที่ใช้',
+  '；垂直柱面伸出 150': '; ยื่นตั้งฉากกับผิวเสา 150',
+  '从气管及消防管下方穿过，管顶与消防管底净距 ≥150；坡向立管': 'ลอดใต้ท่อลมและท่อดับเพลิง ระยะจากหลังท่อถึงใต้ท่อดับเพลิง ≥150; ลาดเอียงไปทางท่อแนวดิ่ง',
+  '内迫式锚栓 M10 (Hilti HKD 或同等)': 'พุกดรอปอิน M10 (Hilti HKD หรือเทียบเท่า)',
+  '原位置让给气管立管；与立管不在同一面，净距满足 ≥300': 'ย้ายจากตำแหน่งเดิมให้ท่อแนวดิ่ง; ไม่อยู่ด้านเดียวกับท่อ ระยะห่าง ≥300',
+  '在梁底以下、柱侧面外 120 处横穿至柱对面；下穿消防管净距 ≥150；坡向立管': 'ผ่านใต้ท้องคาน ห่างด้านข้างเสา 120 ไปยังด้านตรงข้าม; ลอดใต้ท่อดับเพลิงระยะ ≥150; ลาดเอียงไปทางท่อแนวดิ่ง',
+  '在气管外侧下行，避开消防管': 'ลงด้านนอกท่อลม เพื่อหลบท่อดับเพลิง',
+  '地坪': 'พื้นชั้นล่าง',
+  '外侧下行 → 下穿消防管': 'ลงด้านนอก → ลอดใต้ท่อดับเพลิง',
+  '对面立管：梁底下横穿': 'ท่อแนวดิ่งด้านตรงข้าม: ผ่านใต้ท้องคาน',
+  '排水阀手柄': 'ด้ามวาล์วระบายน้ำ',
+  '支管一律从主管顶部接出': 'ท่อแยกต้องต่อจากด้านบนของท่อเมนเท่านั้น',
+  '板面 +4.500 (层高 4.5m)，板厚按 150 假设': 'ผิวพื้น +4.500 (ความสูงชั้น 4.5 ม.) พื้นหนาสมมติ 150',
+  '梁高 900 (含板)，梁底 +3.600；梁宽按 300 示意': 'คานลึก 900 (รวมพื้น) ใต้ท้องคาน +3.600; คานกว้างสมมติ 300',
+  '梁高 900，梁底 +3.600': 'คานลึก 900 ใต้ท้องคาน +3.600',
+  '横穿段吊架 (梁底)': 'ที่แขวนช่วงท่อผ่าน (ใต้ท้องคาน)',
+  '每组 2 根，中心距 110 · ': 'ชุดละ 2 เส้น ระยะห่าง 110 · ',
+  '消防管吊杆 (既有)': 'เหล็กแขวนท่อดับเพลิง (เดิม)',
+  '消防管吊环 (既有)': 'ห่วงแขวนท่อดับเพลิง (เดิม)',
+  '热镀锌 · ': 'ชุบสังกะสีแบบจุ่มร้อน · ',
+  '热镀锌钢管 Ø33.7×3.2': 'ท่อเหล็กอาบสังกะสี Ø33.7×3.2',
+  '热镀锌钢管 Ø48.3×3.2，沿柱正面 (原电箱位置) 敷设，离柱面 60': 'ท่อเหล็กอาบสังกะสี Ø48.3×3.2 ติดตั้งด้านหน้าเสา (ตำแหน่งเดิมของตู้ไฟฟ้า) ห่างผิวเสา 60',
+  '热镀锌钢管 Ø48.3×3.2，离柱面 60': 'ท่อเหล็กอาบสังกะสี Ø48.3×3.2 ห่างผิวเสา 60',
+  '热镀锌钢管 中型 Ø60.3×3.6，设于消防管外侧；坡度 i=0.005 坡向排水点': 'ท่อเหล็กอาบสังกะสี ประเภท 2 Ø60.3×3.6 อยู่ด้านนอกท่อดับเพลิง; ลาดเอียง 0.5% ไปทางจุดระบายน้ำ',
+  '热镀锌，L=150，吊杆中心距 110 · ': 'ชุบสังกะสี ยาว 150 ระยะเหล็กแขวน 110 · ',
+  '热镀锌，L=150 · ': 'ชุบสังกะสี ยาว 150 · ',
+  '电箱 (柱侧面)': 'ตู้ไฟฟ้า (ด้านข้างเสา)',
+  '电箱 (移至柱侧面)': 'ตู้ไฟฟ้า (ย้ายไปด้านข้างเสา)',
+  '电箱门把手': 'มือจับประตูตู้ไฟฟ้า',
+  '管卡 (带橡胶衬)': 'แคลมป์ท่อ (มียางรอง)',
+  '管卡 Type C': 'แคลมป์ท่อ Type C',
+  '管径按 4" 示意，现场核实；不得借用其吊架': 'ขนาดท่อสมมติ 4" ตรวจสอบหน้างาน; ห้ามใช้ที่แขวนร่วม',
+  '螺母+平垫 (上)': 'น็อต + แหวนรอง (บน)',
+  '螺母+平垫 (下)': 'น็อต + แหวนรอง (ล่าง)',
+  '角钢横担吊架 Type A': 'ที่แขวนแบบเหล็กฉาก Type A',
+  '调标高及坡度': 'ปรับระดับและความลาด',
+  '集水腿 + 排水阀': 'ท่อดักน้ำ + วาล์วระบายน้ำ',
+  '集水腿底部，定期排冷凝水': 'ด้านล่างท่อดักน้ำ ระบายน้ำควบแน่นเป็นประจำ',
+  '集水腿底部': 'ด้านล่างท่อดักน้ำ',
+  '顶部三通接出 (鹅颈弯)': 'ต่อแยกจากด้านบน (คอห่าน)',
+  '既有消防管': 'ท่อดับเพลิงเดิม',
+  // UI
+  '☰ 面板': '☰ แผงควบคุม',
+  '压缩空气柱边立管 3D': 'ท่อลมอัดแนวดิ่งข้างเสา 3D',
+  'CA-D-01 · C 版 (实际层高) · 尺寸单位 mm（示意标高）': 'CA-D-01 · ฉบับ C · หน่วย มม. (ระดับโดยประมาณ)',
+  '视角': 'มุมมอง', '轴测': 'ไอโซเมตริก', '立面①': 'รูปด้าน', '剖面A-A': 'รูปตัด A-A', '仰视': 'มองจากด้านล่าง',
+  '立管近景': 'ซูมท่อแนวดิ่ง', '柱对面': 'ด้านตรงข้ามเสา', '立面': 'รูปด้าน', '剖面': 'รูปตัด',
+  '显示': 'การแสดงผล', '楼板 / 梁': 'พื้น / คาน', '结构半透明': 'โครงสร้างโปร่งแสง',
+  '既有消防管及吊架': 'ท่อดับเพลิงเดิมและที่แขวน', '气管支吊架': 'ที่แขวนท่อลม', '构件标注': 'ป้ายชื่อชิ้นส่วน',
+  '关键尺寸': 'ขนาดสำคัญ', '自动旋转': 'หมุนอัตโนมัติ', '图例': 'สัญลักษณ์',
+  '压缩空气管 (热镀锌钢管 中型)': 'ท่อลมอัด (ท่อเหล็กอาบสังกะสี ประเภท 2)',
+  '支吊架 / 吊杆': 'ที่แขวน / เหล็กแขวน', '快速接头 (母头) / 阀体': 'ข้อต่อสวมเร็ว (ตัวเมีย) / ตัววาล์ว', '电箱': 'ตู้ไฟฟ้า',
+  '拖动旋转 · 右键/双指平移 · 滚轮缩放 · 鼠标悬停看构件规格。': 'ลากเพื่อหมุน · คลิกขวา/สองนิ้วเพื่อเลื่อน · ลูกกลิ้งเพื่อซูม · ชี้หรือแตะชิ้นส่วนเพื่อดูรายละเอียด',
+  '结构尺寸、标高按示意：层高 4.5 m，梁高 900 (梁底 +3.600)，柱 600×600。板厚 150、梁宽 300 为假设；主管/消防管中心 +3.450 (梁底下 150)，下穿段 +3.200，以消防管实测标高为准。':
+    'ขนาดและระดับโดยประมาณ: ความสูงชั้น 4.5 ม. คานลึก 900 (ใต้ท้องคาน +3.600) เสา 600×600 พื้นหนา 150 และคานกว้าง 300 เป็นค่าสมมติ; ศูนย์กลางท่อเมน/ท่อดับเพลิง +3.450 ช่วงลอด +3.200 ให้ยึดตามระดับท่อดับเพลิงจริง',
+  '压缩空气柱边立管 3D · 点构件看规格': 'ท่อลมอัดแนวดิ่งข้างเสา 3D · แตะชิ้นส่วนเพื่อดูรายละเอียด',
+  '☰ 设置': '☰ ตั้งค่า',
+};
+const TH_KEYS = Object.keys(TH).sort((a, b) => b.length - a.length);
+const WARN_TH = '<b>การปรับแก้ฉบับ C</b><br>ย้ายตู้ไฟฟ้าไปด้านข้างเสา ติดตั้งท่อแนวดิ่งที่ด้านหน้าเสา (ตำแหน่งเดิมของตู้ไฟฟ้า) และด้านตรงข้ามของเสา ด้านละหนึ่งชุด ชุดด้านตรงข้ามต่อสามทางแยกจากท่อเมนแล้วผ่านใต้ท้องคานไป ท่อแยกต่อจากด้านบนท่อเมน ลงทางด้านนอกท่อลม แล้ว<b>ลอดใต้</b>ท่อลมและท่อดับเพลิง ระยะจากหลังท่อถึงใต้ท่อดับเพลิง ≥150';
+let LANG = 'both';
+try { LANG = localStorage.getItem('ca3d-lang') || 'both'; } catch (e) {}
+function toTh(s) {
+  if (!s) return s;
+  if (TH[s]) return TH[s];
+  let out = s;
+  for (const k of TH_KEYS) if (out.includes(k)) out = out.split(k).join(TH[k]);
+  return out;
+}
+function tr(s) {
+  if (!s) return s;
+  if (LANG === 'zh') return s;
+  const t = toTh(s);
+  if (LANG === 'th') return t;
+  return t === s ? s : s + '\n' + t;
+}
+function trHTML(name, spec) {
+  const esc = (x) => (x || '').replace(/\n/g, '<br>');
+  return `<b>${esc(tr(name))}</b>${esc(tr(spec))}`;
+}
+
 const MM = 0.001;                   // model in metres, inputs in mm
 const V = (x, y, z) => new THREE.Vector3(x * MM, y * MM, z * MM);
 
@@ -192,7 +321,7 @@ function ball(p, r, mat, grp, name, spec) {
   grp.add(tag(m, name, spec)); return m;
 }
 function label(text, p, cls = '') {
-  const d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = text;
+  const d = document.createElement('div'); d.className = 'lbl ' + cls; d.dataset.zh = text; d.textContent = tr(text);
   const o = new THREE.CSS2DObject(d); o.position.copy(p); G[cls === 'dim' ? 'dim' : 'lbl'].add(o); return o;
 }
 const dimMat = new THREE.LineBasicMaterial({ color: 0x11806f });
@@ -415,7 +544,7 @@ renderer.domElement.addEventListener('pointermove', e => {
   if (hit && !(e.buttons)) {
     const o = hit.object; hovered = o; hoverEmissive = o.material;
     const hm = o.material.clone(); hm.emissive = new THREE.Color(0x335577); hm.emissiveIntensity = 0.6; o.material = hm;
-    tip.innerHTML = `<b>${o.userData.name}</b>${o.userData.spec || ''}`;
+    tip.innerHTML = trHTML(o.userData.name, o.userData.spec);
     tip.style.display = 'block';
     tip.style.left = Math.min(e.clientX + 14, innerWidth - 290) + 'px';
     tip.style.top = (e.clientY + 14) + 'px';
@@ -438,9 +567,44 @@ renderer.domElement.addEventListener('pointerup', e => {
   ray.setFromCamera(mouse, active);
   const objs = [G.air, G.sup, G.fire, G.equip, G.struct, G.slab].filter(g => g.visible);
   const hit = ray.intersectObjects(objs, true).find(h => h.object.userData && h.object.userData.name);
-  if (hit) { cardtxt.innerHTML = `<b>${hit.object.userData.name}</b>${hit.object.userData.spec || ''}`; card.style.display = 'block'; panel.style.display = 'none'; }
+  if (hit) { cardtxt.innerHTML = trHTML(hit.object.userData.name, hit.object.userData.spec); card.style.display = 'block'; panel.style.display = 'none'; }
   else card.style.display = 'none';
 });
+
+// ---------- apply language ----------
+const uiNodes = [];
+(function collect() {
+  const roots = ['panel', 'mbar', 'mtitle', 'hide'].map(id => document.getElementById(id)).filter(Boolean);
+  const warn = document.getElementById('warn');
+  roots.forEach(r => {
+    const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) {
+      if (warn && warn.contains(n)) continue;
+      const t = n.nodeValue.trim();
+      if (t && /[一-鿿]/.test(t) && TH[t]) uiNodes.push({ n, zh: t });
+    }
+  });
+})();
+const warnEl = document.getElementById('warn'), WARN_ZH = warnEl ? warnEl.innerHTML : '';
+const TITLE_ZH = document.title;
+function applyLang(l) {
+  LANG = l; try { localStorage.setItem('ca3d-lang', l); } catch (e) {}
+  uiNodes.forEach(({ n, zh }) => {
+    n.nodeValue = l === 'zh' ? zh : (l === 'th' ? TH[zh] : zh + '\n' + TH[zh]);
+    if (n.parentElement) n.parentElement.classList.toggle('i18n-both', l === 'both');
+  });
+  if (warnEl) warnEl.innerHTML = l === 'zh' ? WARN_ZH : (l === 'th' ? WARN_TH : WARN_ZH + '<hr style="border:0;border-top:1px solid #9fd3ae;margin:6px 0">' + WARN_TH);
+  document.title = l === 'zh' ? TITLE_ZH : (l === 'th' ? 'ท่อลมอัดแนวดิ่งข้างเสา 3D (CA-D-01)' : TITLE_ZH + ' · ท่อลมอัด 3D');
+  document.documentElement.lang = l === 'th' ? 'th' : 'zh-CN';
+  [G.lbl, G.dim].forEach(g => g.children.forEach(o => { if (o.element && o.element.dataset.zh) o.element.textContent = tr(o.element.dataset.zh); }));
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+  const ml = document.getElementById('mlang'); if (ml) ml.textContent = { zh: '中文', th: 'ไทย', both: '中+ไทย' }[l];
+  if (card) card.style.display = 'none';
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => applyLang(b.dataset.lang));
+const mlBtn = document.getElementById('mlang');
+if (mlBtn) mlBtn.onclick = () => applyLang({ zh: 'th', th: 'both', both: 'zh' }[LANG]);
+applyLang(LANG);
 
 // ---------- loop ----------
 addEventListener('resize', () => {
