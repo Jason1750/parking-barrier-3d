@@ -43,18 +43,27 @@ const Fab = (() => {
   const rc = add(ridge, dn, S1 / 2);
   M.R1 = bar(add(rc, along, Lr), rc, S1, null, [[0, 0], [0, 1]]);
   const col = x => [[x, 0], [0, 1]];
-  M.C1 = bar([-X, Z0], rBot(-X), S1, [[0, Z0], [1, 0]], fBot);
+  M.C1 = bar([-X, Z0], rBot(-X), S1, [[0, Z0 + 10], [1, 0]], fBot);
   for (const [k, o] of [['A1', 25], ['A2', 75]]) { const p = add(fBot[0], dn, o); M[k] = bar(add(p, along, 2400), add(p, along, 4100), S2, col(-X - S1 / 2), { shell: -S2 }); }
   M.T1 = bar([-X, 935], [X, 935], S1, col(-X + S1 / 2), col(X - S1 / 2));
-  M.K1 = bar([-X, 1064], rBot(-1017), S2, col(-X + S1 / 2), fBot);
+  M.K1 = bar([-X, 1063.4], rBot(-1017), S2, col(-X + S1 / 2), fBot);
   const kd = unit(sub(M.K1.Q, M.K1.P)), kn = [kd[1], -kd[0]], kf = add(M.K1.P, kn, S2 / 2);
   M.T2 = bar([-1100, 2447], [1100, 2447], S2, [kf, kd], [[-kf[0], kf[1]], [-kd[0], kd[1]]]);
-  M.K2 = bar([-X, 1170 - 0], [-3390, 885], S2, col(-X - S1 / 2), { shell: -S2 });
-  { const q = unit(sub([-3390, 885], [-X, 1170])), n = [q[1], -q[0]], o = n[1] < 0 ? n : [-n[0], -n[1]], m = add([-X, 1170], q, 640), f = add(m, o, S2 / 2); M.K3 = bar(m, [-2575, 440], S3, [f, q], { shell: -S2 }); }
-  { const a = add(P0, upw, 700), n = [c8, s8], f = add(a, n, S2 / 2); M.B1 = bar(a, [-2250, 4000], S3, [f, upw], { shell: -S2 }); }
+  M.K2 = bar([-X, 1179.8], [-3390, 882.4], S2, col(-X - S1 / 2 - 6), { shell: -S2 });
+  { const q = unit(sub([-3390, 882.4], [-X, 1179.8])), n = [q[1], -q[0]], o = n[1] < 0 ? n : [-n[0], -n[1]], m = add([-X, 1179.8], q, 640), f = add(m, o, S2 / 2); M.K3 = bar(m, [-2575, 440], S3, [f, q], { shell: -S2 }); }
+  { const a = add(P0, upw, 700), n = [c8, s8], f = add(a, n, S2 / 2); M.B1 = bar(a, [-2240.7, 4000], S3, [f, upw], { shell: -S2 }); }
   M.H1 = bar([-1350, zTop - 25], [1350, zTop - 25], S2, null, null);
   const so = shell(0), si = shell(-S2);
   M.G1 = { poly: [...so, ...si.slice().reverse()], L: ARC.reduce((s, a) => s + (a.R - S2 / 2) * (a.b - a.a) * D, 0), w: S2, arc: true };
+  // 节点板：PL1 下撑处柱面贴板，PL2 下横杆下方筋板，PL3 柱脚板
+  const f0 = -X - S1 / 2, f1 = -X + S1 / 2, PL = { PL1: [[f0 - 6, 1095], [f0, 1095], [f0, 1245], [f0 - 6, 1245]], PL2: [[f1, 897.5], [f1 + 100, 897.5], [f1, 797.5]], PL3: [[-X - 75, 350], [-X + 75, 350], [-X + 75, 360], [-X - 75, 360]] };
+  // 弧肋外缘上自上端 P0 起的弧长
+  const sOut = p => { let s = 0, b = [1e9, 0]; for (const a of ARC) { const t = (Math.atan2(p[1] - a.c[1], p[0] - a.c[0]) / D + 360) % 360, r = Math.abs(Math.hypot(p[0] - a.c[0], p[1] - a.c[1]) - a.R); if (t >= a.a - .01 && t <= a.b + .01 && r < b[0]) b = [r, s + a.R * (t - a.a) * D]; s += a.R * (a.b - a.a) * D; } return b[1]; };
+  // 定位点：杆件中心线与所焊构件表面的交点；双拼挑臂取两管接触线
+  const mid2 = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], ND = {};
+  for (const [k, m] of Object.entries(M)) if (!m.arc) ND[k] = [mid2(m.poly[0], m.poly[3]), mid2(m.poly[1], m.poly[2])];
+  { const q = M.A1.poly; ND.A = [q[0], q[1]]; }
+  ND.G1 = [[-1350, zTop - 25], mid2(so[so.length - 1], si[si.length - 1])];
   // 檩条：顶面与斜梁平，4 道
   const s0 = 200, s3 = Lr - 34, PU = [0, 1, 2, 3].map(i => s0 + (s3 - s0) * i / 3), sq = (c, w, d) => { const n = [-d[1], d[0]]; return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [c[0] + d[0] * a * w / 2 + n[0] * b * w / 2, c[1] + d[1] * a * w / 2 + n[1] * b * w / 2]); };
   const LONG = { P1: PU.map(s => sq(add(add(ridge, dn, 25), along, s), S2, along)), E1: [sq([-1350 + 0, zTop - 25], S2, [1, 0])], E2: [sq([-500, zTop - 20], S3, [1, 0])], L1: [sq([-X, 935], S2, [1, 0])] };
@@ -71,6 +80,6 @@ const Fab = (() => {
   // 排水：落水管贴框架，从第 2 榀起每 5000；溢水口首个距端榀 1250，间距 16000
   const DR = { first: 2500, pitch: 5000, side: 80, of1: 1250, ofp: 16000, ow: 150, oh: 50, inv: 40 };
   const mir = P => P.map(p => [-p[0], p[1]]);
-  return { M, ARC, PANEL, SL_, LONG, GUT, FLP, FL, CAP, capL: cL, RC: RC_, pvc, shell, plen, mir, top, zTop, Lr, PU, SL, X, Z0, BAY, add, along, dn, upw, ridge, P0, gB, DR, u, D, S1, S2, S3, onShell };
+  return { M, ARC, ND, PL, sOut, PANEL, SL_, LONG, GUT, FLP, FL, CAP, capL: cL, RC: RC_, pvc, shell, plen, mir, top, zTop, Lr, PU, SL, X, Z0, BAY, add, along, dn, upw, ridge, P0, gB, DR, u, D, S1, S2, S3, onShell };
 })();
 if (typeof module !== 'undefined') module.exports = Fab;

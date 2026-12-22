@@ -41,6 +41,7 @@ const Draw = (() => {
     for (const P of both(F.pvc)) g.line(P, 'var(--pvc)', Math.max(3, 60 * g.k), 'stroke-linejoin="round" opacity=".75"');
     // 构件
     for (const [k, m] of Object.entries(F.M)) for (const P of (['T1', 'T2', 'H1'].includes(k) ? [m.poly] : both(m.poly))) g.poly(P, COL[m.w]);
+    for (const P0 of Object.values(F.PL)) for (const P of both(P0)) g.poly(P, 'var(--ink)', 'var(--ink)', .6);
     for (const [k, a] of Object.entries(F.LONG)) for (const q of a) for (const P of both(q)) g.poly(P, 'var(--panel)', 'var(--ink)', 1.4);
     // 丝网
     g.line([[-1370, F.zTop + 8], [1370, F.zTop + 8]], 'var(--mesh)', 3, 'stroke-dasharray="4 2"');
@@ -51,17 +52,29 @@ const Draw = (() => {
   }
   const V = {
     sec: W => {
-      const g = sheet([-6300, -900, 12600, 6350], W); body(g);
+      const g = sheet([-6300, -1330, 12600, 7050], W); body(g);
       const L = -4220, zt = F.zTop;
-      g.line([[0, 5000], [0, -760]], 'var(--dim)', 1, 'stroke-dasharray="10 4 2 4"');
-      g.dim([-4220, zt], [4220, zt], 74, '8440'); g.dim([-4220, zt], [-1350, zt], 46, '2870'); g.dim([-1350, zt], [1350, zt], 46, '2700'); g.dim([1350, zt], [4220, zt], 46, '2870');
-      g.dim([-2250, -300], [2250, -300], -34 - 60 * g.k, '4500', { th: 'ช่องคอ' });
-      g.dim([-3116, 3795], [-2250, 3795], 20, '866');
-      const lv = [0, 350, 935, 1170, 2815, 4130]; for (let i = 0; i < lv.length; i++) g.line([[-4900, lv[i]], [lv[i] === 2815 ? 0 : lv[i] > 4000 ? -1350 : -2250, lv[i]]], 'var(--line)', .8, 'stroke-dasharray="8 3 2 3"');
-      g.dim([-4900, 0], [-4900, 4130], 40, '4130'); [[0, 350], [350, 935], [935, 1170], [1170, 2815], [2815, 4130]].forEach(([a, b]) => g.dim([-4900, a], [-4900, b], 12, String(b - a)));
+      g.line([[0, 5150], [0, -1000]], 'var(--dim)', 1, 'stroke-dasharray="10 4 2 4"');
+      const N = F.ND, n = v => r0(v), xV = n(N.V1[1][0]), xB = n(N.B1[1][0]), zV = n(N.V1[1][1]), zA = n(N.A[1][1]), zK = n(N.K2[1][1]), xA = n(N.A[1][0]), xK = n(N.K2[1][0]);
+      const hx = (P, z, off) => P.slice(1).forEach((b, i) => g.dim([P[i], z], [b, z], off, String(Math.abs(b - P[i])))), vz = (P, x, off) => P.slice(1).forEach((b, i) => g.dim([x, P[i]], [x, b], off, String(b - P[i])));
+      const gd = P => g.line(P, 'var(--line)', .9, 'stroke-dasharray="8 3 2 3"');
+      // 顶部三道：总宽 / 弧段与开口 / 节点
+      g.dim([-4220, zt], [4220, zt], 106, '8440'); hx([-4220, -1350, 1350, 4220], zt, 78);
+      hx([-4220, xV, xB, -1350, -500, 0], zt, 44); hx([0, -xV, 4220], zt, 44);
+      gd([[xV, zt], [xV, zV]]); gd([[xB, zt], [xB, n(N.B1[1][1])]]); gd([[-xV, zt], [-xV, zV]]);
+      // 底部：喉口 / 右半自中线的节点距离 / 左半内斜撑、立撑
+      const zb = -560; g.dim([-2250, zb], [2250, zb], -58, '4500', { th: 'ช่องคอ' });
+      hx([-4220, xA, xK, -2925, -2250, -1017, 0], zb, -26); hx([0, 2250, -xK, -xA, 4220], zb, -26);
+      gd([[xA, zA], [xA, zb]]); gd([[xK, zK], [xK, zb]]); gd([[-xA, zA], [-xA, zb]]); gd([[-xK, zK], [-xK, zb]]); gd([[-2925, 2328], [-2925, zb]]); gd([[-1017, 2596], [-1017, zb]]);
+      // 左侧三道：总高 / 柱和屋脊 / 弧肋节点
+      const lv = [0, 350, 935, 1170, 2815, 4130]; for (const z of lv) gd([[-5320, z], [z === 2815 ? 0 : z > 4000 ? -1350 : z ? -2250 : -3700, z]]);
+      g.dim([-5320, 0], [-5320, 4130], 32, '4130'); vz(lv, -5320, 4);
+      const rv = [0, 385, zK, zA, zV, 4130]; vz(rv, -4640, 4); for (const [z, x] of [[385, -2496], [zK, xK], [zA, xA], [zV, xV]]) gd([[-4640, z], [x, z]]);
+      // 内部：内斜撑下端、上横杆高度
+      vz([935, 1110], -1980, 2); vz([935, 2447], -620, 2); gd([[-2212, 1110], [-1980, 1110]]);
       const rp = s => F.add(F.ridge, F.along, s), R = p => [-p[0], p[1]];
       [[0, F.PU[0]], [F.PU[0], F.PU[1]], [F.PU[1], F.PU[2]], [F.PU[2], F.PU[3]]].forEach(([a, b]) => g.dim(R(rp(a)), R(rp(b)), 26, String(r0(b - a))));
-      g.dim([-2925, 2330], [-2250, 2330], -26, '675');
+      g.raw(`<text x="${W / 2}" y="${g.Y(-1230)}" text-anchor="middle" class="b">所有方管均为镀锌钢管　<tspan class="t2">ท่อเหลี่ยมทั้งหมดเป็นเหล็กกัลวาไนซ์</tspan></text>`);
       const c = (k, p, dx, dy, a) => g.call(p, dx, dy, k + ' ' + NAME[k][0], NAME[k][1], (k[0] === 'A' ? '2×' : '') + SEC[wOf(k)], a), S = W / 1100;
       const mid = (k, s = 1) => { const m = F.M[k].poly, n = m.length, q = [0, 1].map(i => m.reduce((a, p) => a + p[i], 0) / n); return [q[0] * s, q[1]]; };
       const bx = 5150, at = (p, z) => [(bx - p[0]) * g.k, -(z - p[1]) * g.k];
@@ -70,7 +83,7 @@ const Draw = (() => {
       for (const [k, p, z] of list) c(k === 'A1' ? 'A1' : k, p, ...at(p, z), 'start');
       c('H1', [-700, zt - 25], -10 * S, 44 * S + 8, 'start'); c('B1', mid('B1'), 60 * S, 6, 'start'); c('R1', [-700, 2675], 18 * S, 34 * S, 'start'); c('T2', [420, 2447], 10 * S, 34 * S, 'start'); c('K1', [-1750, 1660], 40 * S, 20 * S, 'start');
       g.call([500, 4138], 14 * S, 40 * S, '不锈钢 304 丝网', 'ลวดตาข่ายสแตนเลส 304', '1″ 孔，线径 1.2 mm', 'start');
-      g.call([-3560, 3700], ...at2([-3560, 3700], [-4420, 4980]), '弧面板 PG 760 SB 0.47', 'เมทัลชีทโค้ง PG 760 SB 0.47', '支承跨距 ช่วงพาด 2500', 'end');
+      g.call([-3560, 3700], ...at2([-3560, 3700], [-4420, 5480]), '弧面板 PG 760 SB 0.47', 'เมทัลชีทโค้ง PG 760 SB 0.47', '支承跨距 ช่วงพาด 2500', 'end');
       g.call([-1500, 2632], ...at2([-1500, 2632], [-2000, 2960]), '内屋面 รุ่น 720', 'หลังคาชั้นใน รุ่น 720', '', 'start');
       g.raw(`<text x="${g.X(-3230)}" y="${g.Y(1560)}" text-anchor="middle" class="b">PVC 2″ @5000</text>`);
       for (const [p, r, n] of [[[-2830, 2400], 260, '详图 1'], [[0, 2810], 300, '详图 2'], [[-2450, 320], 330, 'Flashing-1']]) g.raw(`<circle cx="${g.X(p[0])}" cy="${g.Y(p[1])}" r="${r * g.k}" fill="none" stroke="var(--red)" stroke-width="1.4"/>`);
@@ -81,7 +94,9 @@ const Draw = (() => {
       const g = sheet([-5450, -450, 6050, 5150], W), so = F.shell(0), si = F.shell(-50);
       g.poly(F.M.G1.poly, COL[50]); g.line([[0, 4550], [0, -200]], 'var(--dim)', 1, 'stroke-dasharray="10 4 2 4"'); g.line([[-5000, 0], [300, 0]], 'var(--dim)', 1, 'stroke-dasharray="10 4 2 4"');
       F.ARC.forEach((a, i) => { const p = F.add(a.c, F.u(a.a), a.R), q = F.add(a.c, F.u(a.b), a.R), m = F.u((a.a + a.b) / 2); if (i < 3) { const n = F.u(a.b), z = F.add(a.c, n, a.R + 60), y = F.add(a.c, n, a.R - 110); g.line([y, z], 'var(--red)', 1.6); }
-        const mp = F.add(a.c, m, a.R), ins = F.add(a.c, m, a.R - (i === 0 ? 420 : 560)); g.line([ins, mp], 'var(--dim)', 1); g.text(ins, 'R' + a.R, 'middle', 0, i === 0 ? 16 : 4, 'dt'); });
+        const mp = F.add(a.c, m, a.R), ins = F.add(a.c, m, a.R - (i === 0 ? 420 : 560)); g.line([ins, mp], 'var(--dim)', 1); g.text(ins, `R${a.R}　${(a.b - a.a).toFixed(1)}°　弧长 ${r0(a.R * (a.b - a.a) * F.D)}`, i ? 'start' : 'middle', 0, i === 0 ? 16 : 4, 'dt'); });
+      for (const [k, l] of [['B1', 'B1'], ['V1', 'V1'], ['A', 'A1/A2 接触线'], ['K2', 'K2'], ['K3', 'K3']]) { const p = F.ND[k][1], a = F.ARC.find(a => { const t = (Math.atan2(p[1] - a.c[1], p[0] - a.c[0]) / F.D + 360) % 360; return t >= a.a && t <= a.b && Math.abs(Math.hypot(p[0] - a.c[0], p[1] - a.c[1]) - a.R + 50) < 1; }), u = [(a.c[0] - p[0]) / Math.hypot(a.c[0] - p[0], a.c[1] - p[1]), (a.c[1] - p[1]) / Math.hypot(a.c[0] - p[0], a.c[1] - p[1])];
+        g.line([F.add(p, u, -50), F.add(p, u, 60)], 'var(--ink)', 2); g.text(F.add(p, u, 90), `${l}　${r0(F.sOut(p))}`, 'start', 4, k === 'B1' || k === 'V1' ? 14 : 4, 'b'); }
       const N = ['P0', 'P1', 'P2', 'P3', 'P4'], pts = [...F.ARC.map(a => F.add(a.c, F.u(a.a), a.R)), F.add(F.ARC[3].c, F.u(F.ARC[3].b), F.ARC[3].R)];
       const off = [[20, -34], [-22, -34], [-40, 6], [-40, 14], [-46, 26]];
       pts.forEach((p, i) => { g.raw(`<circle cx="${g.X(p[0])}" cy="${g.Y(p[1])}" r="4" fill="var(--red)"/>`); g.text(p, `${N[i]} (${r0(p[0])}, ${r0(p[1])})`, i === 0 ? 'start' : 'end', off[i][0], off[i][1], 'b'); });
@@ -96,6 +111,34 @@ const Draw = (() => {
       g.call(F.add(F.ridge, F.along, F.Lr - 60), 20, -110, '内屋面 720 型 0.40 mm', 'หลังคาชั้นใน รุ่น 720 หนา 0.40 มม.', '', 'start');
       g.call(F.add(F.add(F.ridge, F.along, F.Lr - 34), F.dn, 25), 60, 118, 'P1 檩条', 'P1 แป', '□50×50×2.3', 'start');
       g.call(F.add(F.pvc[0], [.139, -.99], 200), -40, 30, 'PVC 2″，间距 5000', 'ท่อ PVC 2″ ระยะ 5000', '贴框架，中心偏 80 ชิดโครง เยื้อง 80', 'end'); g.call([-3150, 2235], -10, 60, 'A1、A2 挑臂', 'แขนยื่น', '2×□50×50×2.3', 'end'); g.call([-2965, 2560], -40, -10, 'V1 上立撑', 'ค้ำตั้งบน', '□50×50×2.3', 'end'); g.call(F.add(F.add(F.ridge, F.along, 2560), F.dn, 45), 70, 22, 'R1 斜梁', 'จันทัน', '□75×75×3.2', 'start');
+      return g.out();
+    },
+    d3: W => {
+      const g = sheet([-2640, 2060, 800, 520], W); body(g); const f = -2287.5;
+      g.dim([-2287.5, 2150], [-2212.5, 2150], -30, '75'); g.line([[-2250, 2560], [-2250, 2070]], 'var(--dim)', 1, 'stroke-dasharray="10 4 2 4"');
+      const e = F.M.C1.poly[1][1], i = F.M.C1.poly[2][1];
+      g.call([f, F.M.C1.poly[1][1]], -90, -96, 'C1 外侧边长 ' + r0(e - 360), 'ด้านนอกยาว ' + r0(e - 360), '顶端斜切 8° ปลายตัด 8°', 'end'); g.call([-2212.5, F.M.C1.poly[2][1]], 60, 110, 'C1 内侧边长 ' + r0(i - 360), 'ด้านในยาว ' + r0(i - 360), '', 'start');
+      g.call([f, 2367], -120, 96, 'A1、A2 上下叠放，端头贴柱满焊', 'A1 A2 ซ้อนกัน เชื่อมรอบกับเสา', '两管接触线在柱面处 z = 2367', 'end'); g.call([-2060, 2470], 40, 70, 'R1 斜梁，连续通过柱顶', 'จันทันวางต่อเนื่องบนหัวเสา', '坡度 8° ความลาด 8°', 'start');
+      g.raw(`<text x="${W / 2}" y="${520 * g.k - 14}" text-anchor="middle" class="b">C1 顶与 R1 底：四周角焊 4 mm；A1、A2 与柱：四周角焊 3 mm，A1 顶面贴 R1 底面，两侧间断焊 50@200</text>`);
+      return g.out();
+    },
+    d4: W => {
+      const g = sheet([-2760, 180, 1240, 1130], W); body(g);
+      g.line([[-2250, 1300], [-2250, 200]], 'var(--dim)', 1, 'stroke-dasharray="10 4 2 4"');
+      const vz = (P, x, off) => P.slice(1).forEach((b, i) => g.dim([x, P[i]], [x, b], off, String(r0(b - P[i]))));
+      vz([350, 935, 1110], -1940, -10); vz([350, 1170], -1940, -48);
+      vz([350, 410, 510], -2430, 4); vz([1095, 1170, 1245], -2330, 26); g.dim([-2325, 350], [-2175, 350], -30, '150');
+      g.dim([-2212.5, 797.5], [-2112.5, 797.5], -20, '100'); g.dim([-2112.5, 897.5], [-2112.5, 797.5], -20, '100');
+      g.call([-2291, 1200], -80, -50, 'PL1 贴板 70×150×6', 'แผ่นเสริมหน้าเสา 70×150×6', 'K2 焊在贴板上', 'end'); g.call([-2180, 860], 150, 70, 'PL2 三角筋板 100×100×6', 'แผ่นสามเหลี่ยม 100×100×6', '', 'start'); g.call([-2190, 355], 130, 30, 'PL3 柱脚板 150×150×10', 'แผ่นฐานเสา 150×150×10', '四周角焊 5 mm 到托梁上翼缘', 'start');
+      g.call([-2000, 935], 60, -36, 'T1', '', '□75×75×3.2', 'start'); g.call([-2100, 1248], 60, -6, 'K1', '', '□50×50×2.3', 'start'); g.call([-2480, 1120], -40, 60, 'K2', '', '□50×50×2.3', 'end'); g.call([-2250, 935], -110, 50, 'L1', '', '□50×50×2.3', 'end'); g.call([-2363, 250], -60, 20, 'Flashing-1', 'แฟลชชิ่ง-1', '', 'end');
+      return g.out();
+    },
+    parts: W => {
+      const K = ['C1', 'R1', 'T1', 'T2', 'A1', 'A2', 'V1', 'K1', 'K2', 'K3', 'B1', 'H1'], Q = { T1: 1, T2: 1, H1: 1 }, g = sheet([0, -350, 10700, 5350], W);
+      K.forEach((k, i) => { const m = F.M[k], p = m.poly, a = Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]), c = Math.cos(-a), s = Math.sin(-a), q = p.map(([x, y]) => [x * c - y * s, x * s + y * c]), x0 = Math.min(...q.map(v => v[0])), y0 = Math.min(...q.map(v => v[1])), ox = 250 + (i % 2) * 5500, oy = 4230 - (i >> 1) * 800, r = q.map(v => [v[0] - x0 + ox, v[1] - y0 + oy]);
+        g.poly(r, COL[m.w]); const up = r[0][1] > r[3][1], T = up ? [r[0], r[1]] : [r[3], r[2]], B = up ? [r[3], r[2]] : [r[0], r[1]]; g.dim(T[0], T[1], 14); g.dim(B[0], B[1], -20);
+        const e = Math.max(T[1][0], B[1][0]), an = [m.a1, m.a2]; g.text([ox, T[0][1]], `<tspan class="b">${k} ${NAME[k][0]}</tspan><tspan class="t2"> ${NAME[k][1]}</tspan>  ${SEC[m.w]}  ×${Q[k] || 2}`, 'start', 0, -34); g.text([e, oy + m.w / 2], `左 ${an[0]}° 右 ${an[1]}°`, 'start', 12, 4, 'rd'); });
+      g.raw(`<text x="${W / 2}" y="${g.Y(-230)}" text-anchor="middle" class="b">所有方管均为镀锌钢管　<tspan class="t2">ท่อเหลี่ยมทั้งหมดเป็นเหล็กกัลวาไนซ์</tspan></text>`);
       return g.out();
     },
     d2: W => {
