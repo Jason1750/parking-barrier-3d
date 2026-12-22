@@ -17,7 +17,7 @@ const Fab = (() => {
   const shell = off => { const P = []; for (const a of ARC) { const n = Math.max(4, Math.ceil((a.b - a.a) / 2)); for (let i = P.length ? 1 : 0; i <= n; i++) { const t = a.a + (a.b - a.a) * i / n; P.push(add(a.c, u(t), a.R + off)); } } return P; };
   // 弧面板 PG 760 SB：波距 190，波高 24，底宽 66，顶宽 19；肋沿气楼长向
   const SL_ = ARC.reduce((s, a) => s + a.R * (a.b - a.a) * D, 0), atS = (s, h) => { for (const a of ARC) { const l = a.R * (a.b - a.a) * D; if (s <= l + 1e-6 || a === ARC[3]) return add(a.c, u(a.a + s / a.R / D), a.R + h); s -= l; } };
-  const PANEL = (() => { const P = [], flat = (a, b) => { const n = Math.max(1, Math.ceil((b - a) / 45)); for (let i = 0; i <= n; i++) P.push(atS(a + (b - a) * i / n, 2)); }; let p = 0; for (let c = 60; c + 33 < SL_; c += 190) { flat(p, c - 33); P.push(atS(c - 9.5, 26), atS(c + 9.5, 26)); p = c + 33; } flat(p, SL_); return P; })();
+  const PANEL = (() => { const P = [], flat = (a, b) => { const n = Math.max(1, Math.ceil((b - a) / 45)); for (let i = 0; i <= n; i++) P.push(atS(a + (b - a) * i / n, 2)); }; let p = 0; for (let c = 60; c + 33 < SL_; c += 190) { flat(p, c - 33); P.push(atS(c - 9.5, 26), atS(c + 9.5, 26)); p = c + 33; } flat(p, SL_); { const a = ARC[3], q = add(a.c, u(a.b), a.R + 2), d = [-Math.sin(a.b * D), Math.cos(a.b * D)]; P.push(add(q, d, (-2388 - q[0]) / d[0])); } return P; })();
   // ---- 与目标面求交
   const onLine = (p, d, L) => { const k = cross(sub(L[0], p), L[1]) / cross(d, L[1]); return add(p, d, k); };
   const onShell = (p, d, off) => { let best = null; for (const a of ARC) { const R = a.R + off, f = sub(p, a.c), b = f[0] * d[0] + f[1] * d[1], q = b * b - (f[0] ** 2 + f[1] ** 2 - R * R); if (q < 0) continue; for (const k of [-b - Math.sqrt(q), -b + Math.sqrt(q)]) { const x = add(p, d, k), t = (Math.atan2(x[1] - a.c[1], x[0] - a.c[0]) / D + 360) % 360; if (k > 1 && t >= a.a - .3 && t <= a.b + .3 && (best === null || k < best[0])) best = [k, x]; } } return best && best[1]; };
@@ -71,8 +71,12 @@ const Fab = (() => {
   const pl = (p, segs) => { const P = [p]; for (const [l, a] of segs) { const q = P[P.length - 1]; P.push([q[0] + l * Math.cos(a * D), q[1] + l * Math.sin(a * D)]); } return P; };
   const gB = add(P0, [c8, s8], S2 / 2);                            // 天沟底外角 = 立撑内侧面与挑臂顶面交点
   const GUT = [add(add(gB, upw, 135), [c8, s8], 10), add(gB, upw, 135), gB, add(gB, [c8, s8], 160), add(add(gB, [c8, s8], 160), upw, 75), add(add(add(gB, [c8, s8], 160), upw, 75), [c8, s8], 50)];
-  const FL = pl([0, 0], [[15, 252], [100, 270], [90, 213.6], [210, 270], [250, 184.6], [70, 218]]);
+  const FL = pl([0, 0], [[15, 252], [100, 270], [90, 213.6], [290, 270], [250, 184.574], [70, 218]]);
   const fx = -X - S1 / 2 - 5 - FL[2][0], fz = 410 - FL[2][1], FLP = FL.map(p => [p[0] + fx, p[1] + fz]);
+  // 主屋面（8%，Z 檩条 220，屋面板肋高 39）：供 Flashing-1 对高
+  const RS = .08, cr = Math.cos(Math.atan(RS)), sr = Math.sin(Math.atan(RS)), roof = (x, h) => [x, -RS * Math.abs(x) + h / cr], xw = -2520;
+  const ZP = (() => { const o = [xw, -RS * -xw], t = [-cr, -sr], n = [-sr, cr], q = (a, b) => [o[0] + t[0] * a + n[0] * b, o[1] + t[1] * a + n[1] * b]; return [q(68, 18), q(68, 0), q(0, 0), q(0, 220), q(-68, 220), q(-68, 202)]; })();
+  const ROOF = [[roof(-2440, 220), roof(-3650, 220)], [roof(-2440, 259), roof(-3650, 259)]];
   const cap = [[-220 / 1, 0]], cL = 220 / c8, CAP = [[-220 - 26 * Math.cos(38 * D), -220 * Math.tan(SL) - 26 * Math.sin(38 * D)], [-220, -220 * Math.tan(SL)], [0, 0], [220, -220 * Math.tan(SL)], [220 + 26 * Math.cos(38 * D), -220 * Math.tan(SL) - 26 * Math.sin(38 * D)]];
   const RC_ = (() => { const h = pl([0, 0], [[97, 214.5], [158, 184.6], [77, 215.6]]); return [...h.slice().reverse(), ...h.slice(1).map(p => [-p[0], p[1]])]; })();
   const plen = P => P.slice(1).reduce((s, p, i) => s + len(sub(p, P[i])), 0);
@@ -80,6 +84,6 @@ const Fab = (() => {
   // 排水：落水管贴框架，从第 2 榀起每 5000；溢水口首个距端榀 1250，间距 16000
   const DR = { first: 2500, pitch: 5000, side: 80, of1: 1250, ofp: 16000, ow: 150, oh: 50, inv: 40 };
   const mir = P => P.map(p => [-p[0], p[1]]);
-  return { M, ARC, ND, PL, sOut, PANEL, SL_, LONG, GUT, FLP, FL, CAP, capL: cL, RC: RC_, pvc, shell, plen, mir, top, zTop, Lr, PU, SL, X, Z0, BAY, add, along, dn, upw, ridge, P0, gB, DR, u, D, S1, S2, S3, onShell };
+  return { M, ARC, ND, PL, sOut, PANEL, SL_, LONG, GUT, FLP, FL, CAP, capL: cL, RC: RC_, pvc, shell, plen, mir, top, zTop, Lr, PU, SL, X, Z0, BAY, add, along, dn, upw, ridge, P0, gB, DR, ZP, ROOF, roof, u, D, S1, S2, S3, onShell };
 })();
 if (typeof module !== 'undefined') module.exports = Fab;
